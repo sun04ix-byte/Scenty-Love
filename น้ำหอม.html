@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scenty Love - ร้านน้ำหอม</title>
+    <style>
+        /* ======================================================= */
+        /* 1. Global Styles and Theme */
+        /* ======================================================= */
+        :root {
+            --light-blue: #ADD8E6; 
+            --soft-blue: #E0F7FA; 
+            --dark-text: #2c3e50;
+            --white: #ffffff;
+            --button-color: #00BCD4; /* Cyan */
+            --button-hover: #0097A7;
+            --shadow: 0 4px 10px rgba(0, 0, 0, 0.15); 
+            --accent-pink: #FF6B6B; /* สีสดใสสำหรับลูกเล่น */
+            --accent-yellow: #FFD93D;
+            --font-serif: 'Playfair Display', serif;
+            --font-sans: 'Kanit', sans-serif;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Kanit:wght@300;400;600&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-sans);
+            color: var(--dark-text);
+            transition: all 0.3s ease; 
+        }
+
+        body {
+            background-color: var(--soft-blue);
+            line-height: 1.6;
+            overflow-x: hidden; /* ป้องกันแถบเลื่อนแนวนอนจากลูกเล่นลอย */
+        }
+
+        /* Hero Banner - ใช้ภาพเสมือนจริงคุณภาพสูง (JPG-like) */
+        #home .hero {
+            background: url('https://picsum.photos/1920/600/?blur=2&grayscale&random=1') no-repeat center center/cover;
+            height: 450px; 
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 40px;
+            box-shadow: var(--shadow);
+            overflow: hidden; 
+        }
+
+        /* *** NEW STYLES FOR LARGER HERO HEADER *** */
+        #home .hero-content {
+            text-align: center;
+            padding: 20px;
+            background-color: rgba(0, 0, 0, 0.2); /* พื้นหลังโปร่งใสเพื่อให้ข้อความอ่านง่ายขึ้น */
+            border-radius: 10px;
+        }
+        
+        #home .hero-content h1 {
+            font-size: 4.5em; /* หัวข้อหลักใหญ่ขึ้นมาก */
+            margin-bottom: 5px;
+            color: var(--white);
+            text-shadow: 0 4px 6px rgba(0, 0, 0, 0.4);
+            font-family: var(--font-serif);
+        }
+
+        #home .hero-content p {
+            font-size: 1.8em; /* คำโปรยใหญ่ขึ้น */
+            color: var(--white);
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+        }
+        /* **************************************** */
+
+
+        /* ======================================================= */
+        /* 2. Navigation & Cart */
+        /* ======================================================= */
+
+        header {
+            background-color: var(--light-blue);
+            padding: 15px 5%;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .logo {
+            font-family: var(--font-serif);
+            font-size: 2em;
+            font-weight: 700;
+            color: var(--dark-text);
+            cursor: pointer;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--dark-text);
+            margin: 0 12px; 
+            font-weight: 600;
+            padding: 5px 0;
+            border-bottom: 2px solid transparent;
+        }
+
+        nav a:hover, nav a.active {
+            color: var(--button-color);
+            border-bottom: 2px solid var(--button-color);
+        }
+
+        .cart-button {
+            background-color: var(--button-color);
+            color: var(--white);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .cart-button:hover {
+            background-color: var(--button-hover);
+            transform: translateY(-2px);
+        }
+
+        .cart-button span {
+            color: var(--white);
+            margin-left: 5px;
+        }
+        
+        /* Modal (ตะกร้าสินค้า & ใบเสร็จ) */
+        .modal {
+            display: none; 
+            position: fixed;
+            z-index: 101;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+        }
+
+        .modal-content {
+            background-color: var(--white);
+            margin: 10% auto;
+            padding: 20px;
+            border-radius: 8px;
+            width: 80%;
+            max-width: 500px;
+            box-shadow: var(--shadow);
+        }
+
+        .close-button {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .close-button:hover,
+        .close-button:focus {
+            color: var(--dark-text);
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .cart-total {
+            font-size: 1.2em;
+            font-weight: 600;
+            padding-top: 15px;
+            text-align: right;
+        }
+        
+        /* ======================================================= */
+        /* 3. Page Containers & Product Cards */
+        /* ======================================================= */
+
+        main {
+            padding: 40px 5%;
+            position: relative; /* สำคัญสำหรับลูกเล่นลอย */
+        }
+        
+        .page {
+            display: none; 
+            min-height: 70vh;
+            position: relative;
+            z-index: 10; /* ให้เนื้อหาอยู่ด้านบนลูกเล่นลอย */
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2em;
+            color: var(--dark-text);
+            margin-bottom: 40px;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            bottom: 0;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background-color: var(--light-blue);
+        }
+        
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background-color: var(--white);
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            text-align: center;
+            padding-bottom: 20px;
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        /* ---------------------------------------------------- */
+        .card img {
+            width: 100%;
+            height: 250px; 
+            object-fit: contain; 
+            margin-bottom: 15px;
+        }
+        /* ---------------------------------------------------- */
+
+        .card h3 {
+            font-size: 1.4em;
+            margin: 0 15px 10px;
+            color: var(--button-hover);
+        }
+
+        .card p {
+            margin: 0 15px 15px;
+            font-size: 0.95em;
+        }
+
+        .price {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #E74C3C; 
+            margin-bottom: 15px;
+        }
+        
+        /* New Styles for Brand Filter Tabs */
+        .brand-filter-tabs {
+            text-align: center;
+            margin-bottom: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            padding: 0 5%;
+        }
+
+        .brand-tab {
+            background-color: var(--white);
+            color: var(--dark-text);
+            border: 2px solid var(--light-blue);
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .brand-tab:hover {
+            background-color: var(--soft-blue);
+            border-color: var(--button-color);
+        }
+
+        .brand-tab.active-tab {
+            background-color: var(--button-color);
+            color: var(--white) !important;
+            border-color: var(--button-color);
+            box-shadow: 0 4px 8px rgba(0, 188, 212, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* ======================================================= */
+        /* 4. Recommend Page (คำแนะนำการใช้น้ำหอม) */
+        /* ======================================================= */
+        #recommend .recommend-box {
+            background-color: var(--white);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            max-width: 800px;
+            margin: 0 auto 30px;
+            text-align: center;
+        }
+
+        /* สไตล์สำหรับส่วนคำแนะนำ */
+        .usage-tips {
+            background-color: #ffe0b2; /* สีส้มอ่อน/ครีม */
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 40px;
+            text-align: left;
+            border-left: 5px solid #ff9800; /* เส้นขอบสีส้มเด่น */
+            max-width: 800px;
+            margin: 0 auto 40px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .usage-tips h3 {
+            color: #E74C3C; /* สีแดงเด่น */
+            margin-bottom: 10px;
+            font-size: 1.5em;
+        }
+        .usage-tips ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        .usage-tips li {
+            margin-bottom: 8px;
+            padding-left: 20px;
+            position: relative;
+        }
+        .usage-tips li::before {
+            content: '📌'; /* Emoji Icon */
+            position: absolute;
+            left: 0;
+        }
+
+        #recommend .recommend-form {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap; 
+            gap: 15px;
+        }
+
+        /* ======================================================= */
+        /* 5. Floating Stars (ลูกเล่นดาวลอยๆ) */
+        /* ======================================================= */
+        .bubbles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 1; 
+        }
+
+        .bubble {
+            position: absolute;
+            display: block;
+            list-style: none;
+            width: 25px; /* ขนาดดาวมาตรฐาน */
+            height: 25px;
+            animation: animate 25s linear infinite;
+            bottom: -150px;
+            
+            /* --- STAR SHAPE: CSS Clip-Path (ดาว 5 แฉก) --- */
+            background: var(--accent-yellow); /* สีดาวหลัก (เหลือง) */
+            clip-path: polygon(
+                50% 0%, 
+                61% 35%, 
+                98% 35%, 
+                68% 57%, 
+                79% 91%, 
+                50% 70%, 
+                21% 91%, 
+                32% 57%, 
+                2% 35%, 
+                39% 35%
+            );
+            box-shadow: 0 0 15px rgba(255, 217, 61, 1); /* แสงเรืองแสงสีเหลือง */
+            /* --- END STAR SHAPE --- */
+        }
+        
+        /* Star Colors and Sizes */
+        .bubble:nth-child(2n) {
+            background: var(--white); /* ดาวสีขาว */
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+            width: 20px; 
+            height: 20px;
+        }
+        
+        .bubble:nth-child(3n) {
+            background: var(--accent-pink); /* ดาวสีชมพู */
+            box-shadow: 0 0 15px rgba(255, 107, 107, 1);
+            width: 30px; 
+            height: 30px;
+        }
+
+        .bubble:nth-child(1) {
+            left: 25%; width: 80px; height: 80px; animation-delay: 0s; animation-duration: 15s;
+        }
+        .bubble:nth-child(2) {
+            left: 10%; width: 20px; height: 20px; animation-delay: 2s; animation-duration: 20s;
+        }
+        .bubble:nth-child(3) {
+            left: 70%; width: 25px; height: 25px; animation-delay: 4s; animation-duration: 18s;
+        }
+        .bubble:nth-child(4) {
+            left: 40%; width: 60px; height: 60px; animation-delay: 0s; animation-duration: 22s;
+        }
+        .bubble:nth-child(5) {
+            left: 65%; width: 35px; height: 35px; animation-delay: 7s; animation-duration: 13s;
+        }
+        .bubble:nth-child(6) {
+            left: 75%; width: 15px; height: 15px; animation-delay: 3s; animation-duration: 28s;
+        }
+        .bubble:nth-child(7) {
+            left: 35%; width: 90px; height: 90px; animation-delay: 20s; animation-duration: 16s;
+        }
+        .bubble:nth-child(8) {
+            left: 50%; width: 25px; height: 25px; animation-delay: 15s; animation-duration: 40s;
+        }
+
+        /* ปรับ Keyframes ให้ดาวหมุนและจางหายไป */
+        @keyframes animate {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-1000px) rotate(720deg); opacity: 0; }
+        }
+
+        
+        /* Promotion Page Styles */
+        .promo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .promo-card {
+            background-color: var(--white);
+            border: 3px solid #E74C3C;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 15px rgba(231, 76, 60, 0.3);
+            transition: transform 0.3s;
+        }
+        .promo-card:hover {
+             transform: scale(1.03);
+        }
+        .promo-card h3 {
+            font-size: 2em;
+            font-family: var(--font-serif);
+            margin-bottom: 10px;
+            color: #C0392B;
+        }
+        .promo-code {
+            display: inline-block;
+            background-color: var(--button-color);
+            color: var(--white) !important;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.5em;
+            letter-spacing: 2px;
+            margin-top: 15px;
+        }
+
+        /* Contact Page */
+        #contact .contact-grid {
+            display: block; 
+            max-width: 600px; 
+            margin: 0 auto;
+        }
+        
+        /* ======================================================= */
+        /* Contact Page Enhancement */
+        /* ======================================================= */
+        #contact .info-box {
+            background-color: var(--white);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            border-top: 5px solid var(--button-color); 
+            max-width: 450px; 
+            margin: 0 auto;
+        }
+
+        .profile-pic-container {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .profile-pic {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--button-color);
+            box-shadow: 0 0 0 6px var(--soft-blue);
+        }
+        
+        .contact-detail {
+            margin-bottom: 15px;
+            text-align: left;
+            padding: 0 20px;
+        }
+
+        .contact-detail p {
+            margin-bottom: 8px;
+            font-size: 1.05em;
+        }
+        
+        .social-links {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px dashed #ccc;
+        }
+        
+        .social-links a {
+            font-size: 30px;
+            margin: 0 10px;
+            color: var(--dark-text);
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .social-links a:hover {
+            transform: scale(1.15);
+        }
+        
+        .social-links a.facebook:hover {
+            color: #4267B2; /* Facebook Blue */
+        }
+        
+        .social-links a.instagram:hover {
+            color: #C13584; /* Instagram Purple */
+        }
+        /* ======================================================= */
+
+
+        /* Footer */
+        footer {
+            background-color: var(--light-blue);
+            text-align: center;
+            padding: 20px;
+            margin-top: 50px;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            header { flex-direction: column; padding: 15px; }
+            nav { width: 100%; justify-content: space-around; }
+            nav a { margin: 5px 5px; font-size: 0.8em; }
+            .cart-button { margin-top: 10px; width: 100%; }
+            #home .hero { height: 300px; }
+            #home .hero-content h1 { font-size: 3em; } /* ปรับขนาดบนมือถือ */
+            #home .hero-content p { font-size: 1.2em; }
+            #recommend .recommend-form { flex-direction: column; }
+            #recommend select { max-width: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo" onclick="showPage('home')">Scenty Love</div>
+        <nav>
+            <a href="#home" class="nav-link active" data-page="home" onclick="showPage('home')">หน้าแรก</a>
+            <a href="#products" class="nav-link" data-page="products" onclick="showPage('products')">สินค้าทั้งหมด</a>
+            <a href="#recommend" class="nav-link" data-page="recommend" onclick="showPage('recommend')">แนะนำเฉพาะคุณ</a>
+            <a href="#promotion" class="nav-link" data-page="promotion" onclick="showPage('promotion')">โปรโมชั่น</a>
+            <a href="#contact" class="nav-link" data-page="contact" onclick="showPage('contact')">ติดต่อ</a>
+        </nav>
+        <button class="cart-button" onclick="openCartModal()">
+            ตะกร้าสินค้า (<span id="cart-count">0</span>)
+        </button>
+    </header>
+
+    <main>
+        <div class="bubbles">
+            <div class="bubble"></div>
+            <div class="bubble"></div>
+            <div class="bubble"></div>
+            <div class="bubble"></div>
+            <div class="bubble"></div>
+            <div class="bubble"></div>
+            <div class="bubble"></div>
+            <div class="bubble"></div>
+        </div>
+        <section id="home" class="page active">
+            <div class="hero">
+                <div class="hero-content">
+                    <h1>Scenty Love</h1>
+                    <p>ค้นพบกลิ่นหอมที่ใช่ สะท้อนความเป็นคุณ</p>
+                </div>
+            </div>
+            
+            <h2 class="section-title">✨ สินค้าแนะนำประจำสัปดาห์ ✨</h2>
+            <div class="product-grid">
+                <div class="card" data-product-id="1" data-product-name="MILLE" data-price="1290">
+                    <img src="MILLE.jpg" alt="MILLE"> 
+                    <h3>MILLE (กลิ่น Ocean Breeze)</h3>
+                    <p>กลิ่นสดชื่นของทะเลและสายลม ให้ความรู้สึกผ่อนคลาย เหมาะกับวันที่อากาศร้อนและลุคสบายๆ สไตล์ Citrus</p>
+                    <div class="price">฿1,290</div>
+                    <button class="cart-button" onclick="addToCart(this)">เพิ่มลงตะกร้า</button>
+                </div>
+                
+                <div class="card" data-product-id="2" data-product-name="Giffarine" data-price="950">
+                    <img src="วิชช.jpg" alt="Giffarine">
+                    <h3>Giffarine (กลิ่น Sweet Bloom)</h3>
+                    <p>น้ำหอมรูปโฉมใหม่ สุนทรียภาพแห่งอารมณ์ กลิ่นดอกไม้หวานซ่อนเปรี้ยว มีเสน่ห์เย้ายวน สไตล์ Floral</p>
+                    <div class="price">฿950</div>
+                    <button class="cart-button" onclick="addToCart(this)">เพิ่มลงตะกร้า</button>
+                </div>
+
+                <div class="card" data-product-id="3" data-product-name="Top Note" data-price="7900">
+                    <img src="perfume-11m.jpg" alt="Top Note">
+                    <h3>Top Note (กลิ่น Dark Woods)</h3>
+                    <p>น้ำหอมผู้หญิงติดทน หอมนาน กลิ่นไม้หอมเข้มข้น ลึกลับ น่าค้นหา เหมาะสำหรับออกงาน/ปาร์ตี้ สไตล์ Woody</p>
+                    <div class="price">฿7,900</div>
+                    <button class="cart-button" onclick="addToCart(this)">เพิ่มลงตะกร้า</button>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 50px;">
+                <h3 style="color: var(--accent-pink); font-size: 1.8em; margin-bottom: 15px;">🔥 อย่าพลาด! ดูโปรโมชั่นสุดคุ้มทั้งหมด! 🔥</h3>
+                <button class="cart-button" style="background-color: var(--accent-pink);" onclick="showPage('promotion')">
+                    คลิกเพื่อดูโปรโมชั่นพิเศษ!
+                </button>
+            </div>
+            
+        </section>
+
+        <section id="products" class="page">
+            <h2 class="section-title">สินค้าทั้งหมดของเรา</h2>
+            
+            <div id="brand-tabs" class="brand-filter-tabs">
+                </div>
+            
+            <div id="all-products-grid" class="product-grid">
+                </div>
+        </section>
+
+        <section id="recommend" class="page">
+            <h2 class="section-title">ค้นพบกลิ่นที่เหมาะกับคุณ</h2>
+            
+            <div class="usage-tips">
+                <h3>💡 คำแนะนำในการใช้น้ำหอมอย่างมืออาชีพ</h3>
+                <ul>
+                    <li>**ฉีดบริเวณจุดชีพจร:** เช่น ข้อมือ, คอ, ข้อพับศอก, หรือหลังใบหู เพราะความร้อนจะช่วยให้กลิ่นกระจายตัวได้ดี</li>
+                    <li>**ห้ามถูน้ำหอม:** หลังจากฉีดที่ข้อมือแล้ว ห้ามนำข้อมือมาถูประกบกัน เพราะจะทำให้กลิ่นเพี้ยนและโมเลกุลน้ำหอมแตกตัว</li>
+                    <li>**เพิ่มความติดทน:** ทาโลชั่นที่ไม่มีกลิ่นก่อนฉีดน้ำหอม กลิ่นจะติดทนยาวนานขึ้นมาก</li>
+                    <li>**สร้าง Cloud:** ฉีดน้ำหอมขึ้นไปในอากาศแล้วเดินผ่านหมอกน้ำหอมเบาๆ เพื่อให้กลิ่นติดทั่วตัวอย่างเป็นธรรมชาติ</li>
+                </ul>
+            </div>
+            
+            <div class="recommend-box">
+                <p style="margin-bottom: 25px; font-size: 1.1em; font-weight: 600;">เลือกตัวเลือกที่ตรงกับสไตล์คุณที่สุด เพื่อให้เราค้นหากลิ่นที่สมบูรณ์แบบ:</p>
+                <div class="recommend-form">
+                    <div>
+                        <label for="occasion">โอกาสในการใช้:</label>
+                        <select id="occasion" onchange="generateRecommendation()">
+                            <option value="">-- เลือกโอกาส --</option>
+                            <option value="work">ทำงาน/เรียน (กลิ่นสุภาพ)</option>
+                            <option value="party">ออกงาน/ปาร์ตี้ (กลิ่นเย้ายวน)</option>
+                            <option value="casual">ใช้ในชีวิตประจำวัน (กลิ่นสบาย ๆ)</option>
+                            <option value="sport">ออกกำลังกาย (กลิ่นสดชื่น)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="preference">กลิ่นที่ชอบ:</label>
+                        <select id="preference" onchange="generateRecommendation()">
+                            <option value="">-- เลือกกลิ่น --</option>
+                            <option value="floral">ดอกไม้ (หวาน, โรแมนติก)</option>
+                            <option value="citrus">เปรี้ยว/สดชื่น (ตื่นตัว, สะอาด)</option>
+                            <option value="woody">ไม้หอม/เข้ม (อบอุ่น, ลึกลับ)</option>
+                            <option value="sweet">ขนม/วานิลลา (อบอุ่น, น่ารัก)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="recommend-results">
+                <h2 style="text-align: center;">ผลการแนะนำเฉพาะคุณ:</h2>
+                <div id="recommendation-output" class="product-grid">
+                    <p class="no-recommendation" style="text-align: center; grid-column: 1 / -1; color: #777;">กรุณาเลือกโอกาสและกลิ่นที่ชอบ เพื่อดูคำแนะนำ...</p>
+                </div>
+            </div>
+            
+            <div class="recommend-link-section">
+                <p>พร้อมซื้อกลิ่นที่ใช่แล้วใช่ไหม?</p>
+                <a href="#promotion" onclick="showPage('promotion')">ดูโปรโมชั่นสำหรับน้ำหอมทั้งหมด คลิก!</a>
+            </div>
+        </section>
+
+        <section id="promotion" class="page">
+            <h2 class="section-title">โปรโมชั่นสุดพิเศษรอคุณอยู่!</h2>
+            <div class="promo-grid">
+                <div class="promo-card">
+                    <h3>โปรฯ คู่รักสุดคุ้ม!</h3>
+                    <p class="promo-detail">ซื้อน้ำหอมขวดที่ 2 ลดไปเลย 50% (คละกลิ่น/ขนาดได้)</p>
+                    <p>ใช้โค้ด:</p>
+                    <div class="promo-code">DUO50</div>
+                    <p style="margin-top: 10px; font-size: 0.9em; font-weight: 600; color: #E74C3C;">**จำกัด 1 สิทธิ์/ท่าน ถึงสิ้นเดือนนี้เท่านั้น!**</p>
+                </div>
+
+                <div class="promo-card">
+                    <h3>สมาชิกใหม่รับส่วนลด</h3>
+                    <p class="promo-detail">ลงทะเบียนวันนี้ รับส่วนลด 15% สำหรับการซื้อครั้งแรกทันที</p>
+                    <p>ใช้โค้ด:</p>
+                    <div class="promo-code">NEWSCENTY</div>
+                    <p style="margin-top: 10px; font-size: 0.85em;">สำหรับการซื้อสินค้าใด ๆ ไม่มีขั้นต่ำ</p>
+                </div>
+                
+                <div class="promo-card">
+                    <h3>Flash Sale! ส่งฟรีด่วนพิเศษ</h3>
+                    <p class="promo-detail">เมื่อซื้อสินค้ารวมมูลค่า 1,500 บาทขึ้นไป (ปกติ 2,000 บาท)</p>
+                    <p>ใช้โค้ด:</p>
+                    <div class="promo-code">FREESHIP1500</div>
+                    <p style="margin-top: 10px; font-size: 0.85em;">ส่งฟรีแบบรวดเร็วทั่วประเทศ 3-5 วันทำการ</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact" class="page">
+            <h2 class="section-title">พบกับเราและผู้ดูแลร้าน!</h2>
+            <div class="contact-grid">
+                <div class="info-box">
+                    <div class="profile-pic-container">
+                        <img src="57203.jpg" alt="Profile Picture of Store Owner" class="profile-pic">
+                    </div>
+
+                    <h3 style="color: var(--button-hover);">คุณซัน (ผู้ดูแล)</h3>
+                    <p style="margin-bottom: 30px; font-style: italic; color: #555;">"เราพร้อมดูแลคุณและตอบทุกข้อสงสัยเกี่ยวกับกลิ่นหอม!"</p>
+
+                    <div class="contact-detail">
+                        <p>📞 <strong>โทรศัพท์:</strong> 0650621813</p>
+                        <p>📧 <strong>อีเมล:</strong> sun04ix@gamil.com</p>
+                        <p>📱 <strong>Line ID:</strong> 0650621813</p>
+                        <p>🏠 <strong>ที่อยู่:</strong> 65/24 หมู่4 ต.เกาะแก้ว อ.เมือง จ.ภูเก็ต</p>
+                        <p style="margin-top: 15px; font-weight: 600;">⏰ **เวลาทำการ:** จันทร์ - ศุกร์ 9:00 - 18:00 น.</p>
+                    </div>
+
+                    <div class="social-links">
+                        <p style="margin-bottom: 10px; font-weight: 600;">ติดตามเราบนโซเชียลมีเดีย:</p>
+                        <a href="https://www.instagram.com/sunn__xi?igsh=MW10MGhmZ3ExbmxwZA==" target="_blank" class="instagram" title="Instagram">
+                            📸
+                        </a>
+                        <a href="https://www.facebook.com/share/1CZ8vCAtvR/" target="_blank" class="facebook" title="Facebook">
+                            📘
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="cartModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeCartModal()">×</span>
+            <h2 style="color: var(--button-color);">ตะกร้าสินค้า</h2>
+            
+            <div id="cart-items-container" class="cart-items-container">
+                </div>
+
+            <div style="margin-top: 15px; padding-top: 10px; border-top: 1px dashed #ccc;">
+                <label for="promo-code" style="font-weight: 600; display: block; margin-bottom: 5px;">โค้ดโปรโมชั่น (เช่น: SAVE10):</label>
+                <input type="text" id="promo-code" placeholder="ใส่โค้ดที่นี่" style="width: 65%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; margin-right: 5px; text-transform: uppercase;">
+                <button onclick="applyPromoCode()" style="padding: 8px 10px; background-color: var(--accent-pink); color: white; border: none; border-radius: 4px; cursor: pointer; width: 30%;">ใช้โค้ด</button>
+                <p id="promo-message" style="margin-top: 5px; font-size: 0.85em; color: gray;"></p>
+            </div>
+            
+            <div style="text-align: right; margin-top: 10px; font-size: 1em;">
+                <p>รวมยอดสินค้า: <span id="cart-subtotal-price">0</span> บาท</p>
+                <p style="color: green; font-weight: 600;">ส่วนลด: <span id="cart-discount-amount">0</span> บาท</p>
+            </div>
+
+            <div class="cart-total" style="border-top: 2px solid #ccc; padding-top: 10px;">
+                รวมทั้งสิ้น: <span id="cart-total-price">0</span> บาท
+            </div>
+            
+            <button onclick="checkoutCart()" class="checkout-btn">ดำเนินการชำระเงิน</button>
+        </div>
+    </div>
+    
+   <div id="receiptModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeReceiptModal()">×</span>
+            
+            <h1 style="text-align: center; color: var(--button-hover); font-size: 2.2em; margin-bottom: 5px; font-family: var(--font-serif);">Scenty Love</h1>
+            
+            <h2 style="text-align: center; color: var(--button-color); font-size: 1.5em; border-bottom: 1px solid #eee; padding-bottom: 10px;">ใบเสร็จรับเงิน</h2>
+            
+            <div style="padding-top: 10px; margin-top: 15px; text-align: center; font-size: 0.9em;">
+                <p><strong>วันที่สั่งซื้อ:</strong> <span id="receipt-date"></span></p>
+            </div>
+            
+            <h3 style="margin-top: 20px; border-bottom: 1px solid #eee; padding-bottom: 5px; color: var(--dark-text); font-size: 1.2em;">รายการสินค้า</h3>
+            <div id="receipt-items-container" style="margin-bottom: 20px;">
+                </div>
+            
+            <div style="text-align: right; padding: 10px 0; border-top: 1px solid #eee;">
+                <p>ยอดรวมสินค้า (ก่อน VAT): <span id="receipt-subtotal">0.00</span> บาท</p>
+                <p style="font-weight: 600; color: #E74C3C;">ภาษีมูลค่าเพิ่ม (VAT 7%): <span id="receipt-vat">0.00</span> บาท</p>
+            </div>
+            
+            <div class="cart-total" style="border-top: 2px solid #ccc; padding-top: 10px;">
+                รวมทั้งสิ้น (รวม VAT): <span id="receipt-grand-total">0.00</span> บาท
+            </div>
+            
+            <div style="display: flex; justify-content: space-around; margin-top: 40px; font-size: 0.9em;">
+                <div style="text-align: center;">
+                    <p>................................................</p>
+                    <p style="margin-top: 5px;">(ลายเซ็นลูกค้า)</p>
+                </div>
+                <div style="text-align: center;">
+                    <p>................................................</p>
+                    <p style="margin-top: 5px;">(ผู้รับเงิน/ผู้ขาย)</p>
+                </div>
+            </div>
+            <p style="text-align: center; margin-top: 20px; font-style: italic; color: #555;">ขอบคุณที่อุดหนุนค่ะ! 🎉</p>
+        </div>
+    </div>
+
+
+    <footer>
+        <p>© 2024 Scenty Love. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // =======================================================
+        // JavaScript for Page Switching, Cart, and Products
+        // =======================================================
+        
+        let cart = [];
+
+        // ข้อมูลสินค้าทั้งหมด (ใช้ลิงก์ภาพเสมือนจริงที่ให้ภาพแบบ JPG)
+        const allPerfumes = [
+            { id: 1, name: "MILLE", occasion: "casual", preference: "citrus", description: "กลิ่นสดชื่นของทะเลและสายลม ให้ความรู้สึกผ่อนคลาย เหมาะกับวันที่อากาศร้อนและลุคสบายๆ สไตล์ Citrus", price: 1290, img: "MILLE.jpg" },
+            { id: 2, name: "Giffarine", occasion: "casual", preference: "floral", description: "น้ำหอมรูปโฉมใหม่ สุนทรียภาพแห่งอารมณ์ กลิ่นดอกไม้หวานซ่อนเปรี้ยว มีเสน่ห์เย้ายวน สไตล์ Floral", price: 950, img: "วิชช.jpg" },
+            // แก้ไขราคา Top Note ให้ตรงกับที่แสดงในหน้าแรก: 7900
+            { id: 3, name: "Top Note", occasion: "party", preference: "woody", description: "น้ำหอมผู้หญิงติดทน หอมนาน กลิ่นไม้หอมเข้มข้น ลึกลับ น่าค้นหา เหมาะสำหรับออกงาน/ปาร์ตี้ สไตล์ Woody", price: 7900, img: "perfume-11m.jpg" },
+            { id: 101, name: "GIORGIO ARMANI", occasion: "work", preference: "citrus", description: "จิออร์จิโอ อาร์มานี่ รุ่นนี้ เป็นน้ำหอมผู้ชาย ที่ชื่นชอบการผจญภัยและดื่มด่ำกับธรรมชาติ สื่อถึงความเป็นชายที่เท่แต่เรียบง่าย ผ่อนคลาย อบอุ่น มีเสน่ห์ดึงดูดใจอย่างแท้จริง", price: 1100, img: "666.jpg" },
+            { id: 102, name: "RALPH LAUREN", occasion: "party", preference: "woody", description: "เสรีภาพแห่งท้องฟ้ากว้างไกล พลังแห่งสายน้ำ ลมพัดแรง ความเย็นสดชื่น ด้วยกลิ่นหอมเย็นสดชื่นที่คัดสรร", price: 1650, img: "999.webp" },
+            { id: 103, name: "GIORGIO ARMANI", occasion: "casual", preference: "floral", description: "โอ เดอ นุยต์ น้ำหอมผู้ชาย ที่รวมไว้ซึ่งความเป็นอาร์มานี่ ชวนให้นึกถึงความเรียบง่าย หมดจด และความภูมิฐานที่แท้จริง", price: 4000, img: "0000.webp" },
+            { id: 104, name: "RALPH LAUREN", occasion: "casual", preference: "sweet", description: "ป็นน้ำหอมที่มีกลิ่นเป็นเอกลักษณ์เย้ายวนใจ เหมาะสำหรับการพบปะที่ชวนหลงใหล", price: 990, img: "1010.webp" },
+            { id: 105, name: "Fresh Sport", occasion: "sport", preference: "citrus", description: "ผู้ชาย Polo Black เป็นหนุ่มชาวเมืองเต็มตัว เต็มไปด้วยเสน่ห์ดึงดูด Polo Black น้ำหอมโปโล ที่จะเผยความเซ็กซี่ ความหนุ่มแน่น เท่ ฮิปๆ ของพวกเขาออกมา", price: 750, img: "2020.webp" },
+        ];
+        
+        // ------------------ Brand & Filter Setup (NEW) ------------------
+
+        // 1. Get unique brand names (excluding duplicates) and add 'ทั้งหมด'
+        const allBrands = ['ทั้งหมด', ...new Set(allPerfumes.map(p => p.name))];
+        
+        function renderBrandTabs(activeBrand) {
+            const container = document.getElementById('brand-tabs');
+            let html = '';
+            
+            allBrands.forEach(brand => {
+                // Determine active state for CSS styling
+                const isActive = (brand === activeBrand) ? 'active-tab' : '';
+                // Use filterProductsByBrand function on click
+                html += `<div class="brand-tab ${isActive}" onclick="filterProductsByBrand('${brand}')">${brand}</div>`;
+            });
+            container.innerHTML = html;
+        }
+
+
+        // ------------------ Product Listing Function (Updated) ------------------
+        
+        function createProductCardHTML(product) {
+            return `
+                <div class="card" data-product-id="${product.id}" data-product-name="${product.name}" data-price="${product.price}">
+                    <img src="${product.img}" alt="${product.name}">
+                    <h3>${product.name}</h3>
+                    <p>${product.description}</p>
+                    <div class="price">฿${product.price.toLocaleString()}</div>
+                    <button class="cart-button" onclick="addToCart(this)">เพิ่มลงตะกร้า</button>
+                </div>
+            `;
+        }
+
+        function renderAllProducts(brandFilter = 'ทั้งหมด') {
+            const container = document.getElementById('all-products-grid');
+            if (!container) return; 
+
+            let filteredPerfumes = allPerfumes;
+            
+            // Apply filtering logic
+            if (brandFilter !== 'ทั้งหมด') {
+                filteredPerfumes = allPerfumes.filter(p => p.name === brandFilter);
+            }
+            
+            let html = '';
+            if (filteredPerfumes.length > 0) {
+                filteredPerfumes.forEach(p => {
+                    html += createProductCardHTML(p);
+                });
+            } else {
+                 html = '<p style="text-align: center; grid-column: 1 / -1; color: #777;">ไม่พบสินค้าภายใต้แบรนด์นี้</p>';
+            }
+            
+            container.innerHTML = html;
+        }
+        
+        function filterProductsByBrand(brandName) {
+            // Update tabs state and render filtered products
+            renderBrandTabs(brandName); 
+            renderAllProducts(brandName);
+        }
+
+        // ------------------ Page Switching (Updated) ------------------
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+
+            const activePage = document.getElementById(pageId);
+            if (activePage) {
+                activePage.classList.add('active');
+            }
+
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('data-page') === pageId) {
+                    link.classList.add('active');
+                }
+            });
+            
+            if (pageId === 'products') {
+                // Initialize with all products and 'All' tab active when navigating to this page
+                renderBrandTabs('ทั้งหมด'); 
+                renderAllProducts('ทั้งหมด'); 
+            }
+
+            window.location.hash = pageId;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const hash = window.location.hash.replace('#', '');
+            if (hash && document.getElementById(hash)) {
+                showPage(hash);
+            } else {
+                showPage('home'); // Default to home page
+            }
+        });
+
+        // ------------------ Recommendation Logic (same as before) ------------------
+
+        function generateRecommendation() {
+            const occasion = document.getElementById('occasion').value;
+            const preference = document.getElementById('preference').value;
+            const output = document.getElementById('recommendation-output');
+            let recommendedPerfumes = [];
+
+            if (occasion && preference) {
+                recommendedPerfumes = allPerfumes.filter(p => 
+                    p.occasion === occasion && p.preference === preference
+                );
+            } else if (occasion) {
+                recommendedPerfumes = allPerfumes.filter(p => p.occasion === occasion);
+            } else if (preference) {
+                recommendedPerfumes = allPerfumes.filter(p => p.preference === preference);
+            }
+
+            output.innerHTML = ''; 
+
+            if (recommendedPerfumes.length > 0) {
+                recommendedPerfumes.forEach(p => {
+                    output.innerHTML += createProductCardHTML(p);
+                });
+            } else if (occasion || preference) {
+                output.innerHTML = '<p class="no-recommendation" style="text-align: center; grid-column: 1 / -1; color: #777;">ขออภัยค่ะ ยังไม่มีกลิ่นที่ตรงตามตัวเลือกนี้ ลองเลือกตัวเลือกอื่นดูนะคะ</p>';
+            } else {
+                output.innerHTML = '<p class="no-recommendation" style="text-align: center; grid-column: 1 / -1; color: #777;">กรุณาเลือกโอกาสและกลิ่นที่ชอบ เพื่อดูคำแนะนำ...</p>';
+            }
+        }
+
+        // ------------------ Cart Functionality (same as before) ------------------
+
+        function addToCart(buttonElement) {
+            const card = buttonElement.closest('.card');
+            const productId = card.getAttribute('data-product-id');
+            const productName = card.getAttribute('data-product-name');
+            const productPrice = parseInt(card.getAttribute('data-price'));
+
+            const existingItem = cart.find(item => item.id == productId); 
+
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({
+                    id: productId,
+                    name: productName,
+                    price: productPrice,
+                    quantity: 1
+                });
+            }
+
+            updateCartDisplay();
+            alert(`เพิ่ม "${productName}" ลงในตะกร้าแล้ว!`);
+        }
+
+        function updateCartDisplay() {
+            const cartCountElement = document.getElementById('cart-count');
+            const cartItemsContainer = document.getElementById('cart-items-container');
+            const cartSubtotalElement = document.getElementById('cart-subtotal-price'); 
+            const cartDiscountElement = document.getElementById('cart-discount-amount');
+            const cartTotalElement = document.getElementById('cart-total-price');
+
+            const totalCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+            cartCountElement.textContent = totalCount;
+
+            cartItemsContainer.innerHTML = '';
+            let subtotalPrice = 0; 
+
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = '<p style="text-align: center; color: #777;">ตะกร้าสินค้าว่างเปล่า</p>';
+            } else {
+                cart.forEach(item => {
+                    const itemTotal = item.price * item.quantity;
+                    subtotalPrice += itemTotal; 
+
+                    const itemElement = document.createElement('div');
+                    itemElement.classList.add('cart-item');
+                    itemElement.innerHTML = `
+                        <span>${item.name} x ${item.quantity}</span>
+                        <span>${itemTotal.toLocaleString()} บาท</span>
+                    `;
+                    cartItemsContainer.appendChild(itemElement);
+                });
+            }
+            
+            // ************ ส่วนจัดการโปรโมชั่น (จำลอง) ************
+            let discountAmount = 0;
+            const promoCodeInput = document.getElementById('promo-code');
+            const currentPromoCode = promoCodeInput ? promoCodeInput.value.toUpperCase() : '';
+            
+            // ตรวจสอบโค้ด NEWSCENTY (ลด 15% จาก subtotal)
+            if (currentPromoCode === 'NEWSCENTY') {
+                discountAmount = subtotalPrice * 0.15;
+            } 
+            
+            // ยอดรวมสุดท้าย
+            let finalTotal = subtotalPrice - discountAmount;
+            
+            // ************ สิ้นสุดส่วนจัดการโปรโมชั่น ************
+
+            cartSubtotalElement.textContent = subtotalPrice.toLocaleString();
+            cartDiscountElement.textContent = Math.round(discountAmount).toLocaleString();
+            cartTotalElement.textContent = Math.round(finalTotal).toLocaleString();
+        }
+        
+        function applyPromoCode() {
+            const promoCodeInput = document.getElementById('promo-code');
+            const promoMessage = document.getElementById('promo-message');
+            const code = promoCodeInput.value.toUpperCase();
+
+            promoMessage.textContent = '';
+            
+            if (code === 'NEWSCENTY') {
+                promoMessage.textContent = '✅ ใช้โค้ด NEWSCENTY (ลด 15%) สำเร็จ!';
+                promoMessage.style.color = 'green';
+            } else if (code === 'DUO50' || code === 'FREESHIP1500') {
+                promoMessage.textContent = `✅ ใช้โค้ด ${code} สำเร็จ! (ดูผลลัพธ์ในการชำระเงิน)`;
+                promoMessage.style.color = 'green';
+            } else if (code) {
+                promoMessage.textContent = '❌ โค้ดไม่ถูกต้อง กรุณาลองใหม่อีกครั้งค่ะ';
+                promoMessage.style.color = 'red';
+            } else {
+                promoMessage.textContent = 'กรุณาใส่โค้ดที่ต้องการใช้งานค่ะ';
+                promoMessage.style.color = 'gray';
+            }
+            
+            updateCartDisplay(); 
+        }
+        
+        // ------------------ Checkout Functionality (same as before) ------------------
+
+        function checkoutCart() {
+            if (cart.length === 0) {
+                alert('⚠️ ตะกร้าสินค้าของคุณว่างเปล่า กรุณาเพิ่มสินค้าก่อนดำเนินการชำระเงินค่ะ');
+                return;
+            }
+            
+            const finalCart = [...cart]; 
+            const promoCodeInput = document.getElementById('promo-code');
+            const appliedPromoCode = promoCodeInput ? promoCodeInput.value.toUpperCase() : '';
+
+            closeCartModal(); 
+            openReceiptModalAndPrint(finalCart, appliedPromoCode);
+            
+            cart = [];
+            updateCartDisplay();
+            
+            console.log(`✅ การสั่งซื้อเสร็จสมบูรณ์!`); 
+            
+            if(promoCodeInput) {
+                promoCodeInput.value = '';
+                document.getElementById('promo-message').textContent = '';
+            }
+        }
+
+        // ------------------ Modal Controls & Receipt (same as before) ------------------
+
+        function openCartModal() {
+            updateCartDisplay(); 
+            document.getElementById('cartModal').style.display = 'block';
+        }
+
+        function closeCartModal() {
+            document.getElementById('cartModal').style.display = 'none';
+        }
+        
+        function closeReceiptModal() {
+            document.getElementById('receiptModal').style.display = 'none';
+        }
+        
+        function printReceipt() {
+            const modal = document.getElementById('receiptModal');
+            const closeButton = modal.querySelector('.close-button');
+            const footer = document.querySelector('footer');
+            const header = document.querySelector('header');
+            
+            header.style.display = 'none';
+            footer.style.display = 'none';
+            if(closeButton) closeButton.style.display = 'none';
+            
+            window.print();
+            
+            header.style.display = 'flex';
+            footer.style.display = 'block';
+            if(closeButton) closeButton.style.display = 'block';
+        }
+
+        function openReceiptModalAndPrint(currentCart, appliedPromoCode) {
+            const receiptModal = document.getElementById('receiptModal');
+            const itemsContainer = document.getElementById('receipt-items-container');
+            
+            const subtotalElement = document.getElementById('receipt-subtotal');
+            const vatElement = document.getElementById('receipt-vat');
+            const grandTotalElement = document.getElementById('receipt-grand-total'); 
+
+            const dateElement = document.getElementById('receipt-date');
+            
+            dateElement.textContent = new Date().toLocaleDateString('th-TH', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            itemsContainer.innerHTML = '';
+            let subtotal = 0; 
+
+            currentCart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                subtotal += itemTotal; 
+
+                const itemElement = document.createElement('div');
+                itemElement.classList.add('cart-item'); 
+                itemElement.style.borderBottom = '1px dashed #eee';
+                itemElement.innerHTML = `
+                    <span style="font-weight: 400; color: var(--dark-text);">${item.name} (${item.quantity} x ${item.price.toLocaleString()} ฿)</span>
+                    <span style="font-weight: 600; color: #E74C3C;">${itemTotal.toLocaleString()} บาท</span>
+                `;
+                itemsContainer.appendChild(itemElement);
+            });
+            
+            let discountAmount = 0;
+            
+            if (appliedPromoCode === 'NEWSCENTY') {
+                discountAmount = subtotal * 0.15;
+            } 
+
+            let totalAfterDiscount = subtotal - discountAmount;
+            
+             if (discountAmount > 0) {
+                 const discountElement = document.createElement('div');
+                 discountElement.classList.add('cart-item');
+                 discountElement.style.borderBottom = '1px dashed #eee';
+                 discountElement.innerHTML = `
+                     <span style="font-weight: 600; color: green;">ส่วนลด (${appliedPromoCode})</span>
+                     <span style="font-weight: 600; color: green;">-${Math.round(discountAmount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} บาท</span>
+                 `;
+                 itemsContainer.appendChild(discountElement);
+             }
+            
+            const VAT_RATE = 0.07; 
+            const vatAmount = totalAfterDiscount * VAT_RATE; 
+            const grandTotal = totalAfterDiscount + vatAmount;
+
+            subtotalElement.textContent = totalAfterDiscount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            vatElement.textContent = vatAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            grandTotalElement.textContent = grandTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            
+            receiptModal.style.display = 'block';
+            
+            setTimeout(function() {
+                printReceipt();
+            }, 500); 
+        }
+
+        window.onclick = function(event) {
+            const cartModal = document.getElementById('cartModal');
+            const receiptModal = document.getElementById('receiptModal');
+            
+            if (event.target == cartModal) {
+                cartModal.style.display = 'none';
+            } else if (event.target == receiptModal) {
+                receiptModal.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
